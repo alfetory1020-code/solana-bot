@@ -13,5 +13,25 @@
  },
  "_meta": {
   "report": "2026-12-27"
+ },
+ "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
+  "symbol": "BABYZOGE",
+  "price": "0.00009594",
+  "time": 1798402420,
+  "source": "boost",
+  "liq": 25904,
+  "mc": 95844,
+  "age_h": 19.3,
+  "results": {}
+ },
+ "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4": {
+  "symbol": "minecat",
+  "price": "0.0001220",
+  "time": 1798402421,
+  "source": "profile",
+  "liq": 28011,
+  "mc": 122003,
+  "age_h": 4.0,
+  "results": {}
  }
 }
