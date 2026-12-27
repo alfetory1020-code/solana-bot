@@ -12,7 +12,9 @@ IS_MANUAL = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
 # ذاكرة التنبيهات المرسلة (حتى لا تتكرر العملة)
 STATE_PATH = Path(__file__).resolve().parent / "solana_state.json"
-KEEP_DAYS = 7
+KEEP_DAYS = 30
+# قياس النتيجة: (الاسم، بعد كم ساعة، آخر مهلة مقبولة للقياس)
+HORIZONS = (("1h", 1, 2), ("6h", 6, 9), ("24h", 24, 30))
 MAX_ALERTS_PER_RUN = 10
 
 # =========================================================
@@ -53,7 +55,7 @@ SOURCES = [
 ]
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "SolanaScanner/3.1"})
+SESSION.headers.update({"User-Agent": "SolanaScanner/3.2"})
 
 
 def send_telegram(text: str) -> bool:
@@ -95,7 +97,7 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     limit = time.time() - KEEP_DAYS * 86400
-    state = {k: v for k, v in state.items() if v.get("time", 0) >= limit}
+    state = {k: v for k, v in state.items() if k == "_meta" or v.get("time", 0) >= limit}
     STATE_PATH.write_text(json.dumps(state, indent=1), encoding="utf-8")
 
 
@@ -161,9 +163,98 @@ def check_rugcheck_strict(mint: str):
     }
 
 
+def fetch_prices(addrs: list):
+    """سعر كل عملة من أعلى أزواجها سيولة. العملات التي فشل جلبها لا تظهر."""
+    prices = {}
+    for i in range(0, len(addrs), 30):
+        chunk = addrs[i : i + 30]
+        try:
+            r = SESSION.get(
+                f"https://api.dexscreener.com/tokens/v1/solana/{','.join(chunk)}",
+                timeout=15,
+            )
+            r.raise_for_status()
+            data = r.json()
+            if not isinstance(data, list):
+                continue
+        except Exception as e:
+            print("Price error:", e)
+            continue
+        best = {}
+        for p in data:
+            addr = str((p.get("baseToken") or {}).get("address") or "")
+            liq = to_float((p.get("liquidity") or {}).get("usd"))
+            price = to_float(p.get("priceUsd"))
+            if addr in chunk and price > 0 and liq >= best.get(addr, (-1, 0))[0]:
+                best[addr] = (liq, price)
+        for addr in chunk:
+            # None = لم يعد لها زوج تداول
+            prices[addr] = best[addr][1] if addr in best else None
+        time.sleep(0.4)
+    return prices
+
+
+def track_results(state: dict) -> None:
+    now = time.time()
+    due = []
+    for addr, rec in state.items():
+        if addr == "_meta" or "results" not in rec:
+            continue
+        age = (now - rec["time"]) / 3600
+        if any(h <= age <= last and name not in rec["results"] for name, h, last in HORIZONS):
+            due.append(addr)
+    if not due:
+        return
+    prices = fetch_prices(due)
+    for addr in due:
+        if addr not in prices:
+            continue
+        rec = state[addr]
+        age = (now - rec["time"]) / 3600
+        entry = to_float(rec.get("price"))
+        for name, h, last in HORIZONS:
+            if h <= age <= last and name not in rec["results"] and entry > 0:
+                price = prices[addr]
+                # اختفاء الزوج يُحسب خسارة كاملة
+                change = -100.0 if price is None else (price / entry - 1) * 100
+                rec["results"][name] = round(change, 1)
+
+
+def summarize(records: list, name: str) -> str:
+    values = sorted(r["results"][name] for r in records if name in r["results"])
+    if not values:
+        return "لا بيانات بعد"
+    n = len(values)
+    median = (values[(n - 1) // 2] + values[n // 2]) / 2
+    up = sum(1 for v in values if v > 0)
+    return f"{n} عملة | صعدت {up * 100 / n:.0f}% | الوسيط {median:+.1f}%"
+
+
+def daily_report(state: dict) -> None:
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    meta = state.get("_meta") or {}
+    records = [v for k, v in state.items() if k != "_meta" and v.get("results")]
+    if meta.get("report") == today or not records:
+        return
+    lines = [f"📊 <b>تقرير نتائج سولانا (آخر {KEEP_DAYS} يوم)</b>", ""]
+    for name, _, _ in HORIZONS:
+        lines.append(f"<b>بعد {name}:</b> {summarize(records, name)}")
+    lines.append("")
+    lines.append("<b>حسب المصدر (بعد 6h):</b>")
+    for key, label in (("boost", "Boost مدفوع"), ("profile", "ملف تعريفي")):
+        group = [r for r in records if r.get("source") == key]
+        lines.append(f"• {label}: {summarize(group, '6h')}")
+    lines.append("\n⚠️ <i>قبل 100 عملة تقريباً لا تعتمد على الأرقام.</i>")
+    if send_telegram("\n".join(lines)):
+        state["_meta"] = {"report": today}
+
+
 def main():
     state = load_state()
+    track_results(state)
+    save_state(state)
     addresses = set()
+    boosted = set()
     for url in SOURCES:
         try:
             r = SESSION.get(url, timeout=15)
@@ -175,6 +266,8 @@ def main():
                         addr = (item.get("tokenAddress") or "").strip()
                         if addr:
                             addresses.add(addr)
+                            if "token-boosts" in url:
+                                boosted.add(addr)
         except Exception as e:
             print("Source error:", url, e)
 
@@ -302,15 +395,21 @@ def main():
                 "symbol": info["symbol"],
                 "price": info["price"],
                 "time": int(time.time()),
+                "source": "boost" if info["addr"] in boosted else "profile",
+                "liq": round(info["liq"]),
+                "mc": round(info["mc"]),
+                "age_h": round(info["age_h"], 1),
+                "results": {},
             }
             save_state(state)
         time.sleep(1)
 
+    daily_report(state)
     save_state(state)
 
     if IS_MANUAL:
         send_telegram(
-            f"✅ <b>النسخة v3.1 تعمل بنجاح!</b>\n"
+            f"✅ <b>النسخة v3.2 تعمل بنجاح!</b>\n"
             f"• عملات Solana المفحوصة: <b>{len(addrs)}</b>\n"
             f"• اجتازت شروط DexScreener المبكرة: <b>{len(candidates)}</b>\n"
             f"• أُرسلت سابقاً وتم تجاوزها: <b>{len(candidates) - len(fresh)}</b>\n"
