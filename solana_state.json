@@ -8,7 +8,8 @@
   "mc": 141627,
   "age_h": 9.0,
   "results": {
-   "1h": -30.6
+   "1h": -30.6,
+   "6h": 65.5
   }
  },
  "_meta": {
@@ -22,7 +23,9 @@
   "liq": 25904,
   "mc": 95844,
   "age_h": 19.3,
-  "results": {}
+  "results": {
+   "1h": -13.3
+  }
  },
  "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4": {
   "symbol": "minecat",
@@ -32,6 +35,8 @@
   "liq": 28011,
   "mc": 122003,
   "age_h": 4.0,
-  "results": {}
+  "results": {
+   "1h": 2.6
+  }
  }
 }
