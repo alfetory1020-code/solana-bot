@@ -40,5 +40,15 @@
    "1h": 2.6,
    "6h": -24.4
   }
+ },
+ "5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump": {
+  "symbol": "PCT",
+  "price": "0.0002016",
+  "time": 1798460206,
+  "source": "boost",
+  "liq": 33156,
+  "mc": 201686,
+  "age_h": 11.1,
+  "results": {}
  }
 }
