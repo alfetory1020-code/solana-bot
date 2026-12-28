@@ -24,7 +24,8 @@
   "mc": 95844,
   "age_h": 19.3,
   "results": {
-   "1h": -13.3
+   "1h": -13.3,
+   "6h": 13.3
   }
  },
  "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4": {
@@ -36,7 +37,8 @@
   "mc": 122003,
   "age_h": 4.0,
   "results": {
-   "1h": 2.6
+   "1h": 2.6,
+   "6h": -24.4
   }
  }
 }
