@@ -14,7 +14,7 @@
   }
  },
  "_meta": {
-  "report": "2026-12-28"
+  "report": "2026-12-29"
  },
  "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
   "symbol": "BABYZOGE",
@@ -56,5 +56,15 @@
    "1h": 9.4,
    "6h": 106.9
   }
+ },
+ "CN7oLbk8j6ANdbZ2yoTC9w2BPU74r11jhkZimka6DtUQ": {
+  "symbol": "SQUEEZE",
+  "price": "0.0001194",
+  "time": 1798508298,
+  "source": "profile",
+  "liq": 26837,
+  "mc": 119475,
+  "age_h": 10.3,
+  "results": {}
  }
 }
