@@ -80,7 +80,9 @@
   "liq": 32741,
   "mc": 144563,
   "age_h": 3.8,
-  "results": {}
+  "results": {
+   "6h": 6.2
+  }
  },
  "4DQuaTikwvKPQVm6rnsAz6WuccXS6tLgdhsyNguupump": {
   "symbol": "FIDEL",
