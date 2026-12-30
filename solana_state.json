@@ -81,5 +81,15 @@
   "mc": 144563,
   "age_h": 3.8,
   "results": {}
+ },
+ "4DQuaTikwvKPQVm6rnsAz6WuccXS6tLgdhsyNguupump": {
+  "symbol": "FIDEL",
+  "price": "0.0001126",
+  "time": 1798630026,
+  "source": "boost",
+  "liq": 25782,
+  "mc": 107059,
+  "age_h": 31.4,
+  "results": {}
  }
 }
