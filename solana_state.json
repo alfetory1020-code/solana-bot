@@ -96,5 +96,15 @@
    "1h": -3.7,
    "6h": -37.1
   }
+ },
+ "4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump": {
+  "symbol": "mimbo",
+  "price": "0.0001307",
+  "time": 1798663471,
+  "source": "boost",
+  "liq": 25799,
+  "mc": 126787,
+  "age_h": 24.2,
+  "results": {}
  }
 }
