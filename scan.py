@@ -12,10 +12,22 @@ IS_MANUAL = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
 
 # ذاكرة التنبيهات المرسلة (حتى لا تتكرر العملة)
 STATE_PATH = Path(__file__).resolve().parent / "solana_state.json"
-KEEP_DAYS = 30
+KEEP_DAYS = 120
 # قياس النتيجة: (الاسم، بعد كم ساعة، آخر مهلة مقبولة للقياس)
 HORIZONS = (("1h", 1, 2), ("6h", 6, 9), ("24h", 24, 30))
 MAX_ALERTS_PER_RUN = 10
+
+# محاكاة الخروج من شموع 5 دقائق (GeckoTerminal) بعد مرور 24 ساعة على التنبيه
+COST_PCT = 4.0             # تقدير الرسوم + الانزلاق للشراء والبيع معاً
+MAX_SIMS_PER_RUN = 5       # حتى لا نتجاوز حد الطلبات المجاني
+MAX_SIM_TRIES = 5
+# (المفتاح، الاسم، هدف الربح %، وقف الخسارة %، أقصى مدة بالساعات)
+STRATEGIES = (
+    ("t30_s20", "هدف +30 / وقف -20", 30, 20, 24),
+    ("t50_s25", "هدف +50 / وقف -25", 50, 25, 24),
+    ("t100_s30", "هدف +100 / وقف -30", 100, 30, 24),
+    ("hold6h", "بيع بعد 6 ساعات بلا وقف", None, None, 6),
+)
 
 # =========================================================
 # 1) فلاتر السوق والسيولة (DexScreener) — للتتبع الورقي المبكر
@@ -55,7 +67,7 @@ SOURCES = [
 ]
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "SolanaScanner/3.2"})
+SESSION.headers.update({"User-Agent": "SolanaScanner/3.3"})
 
 
 def send_telegram(text: str) -> bool:
@@ -220,6 +232,102 @@ def track_results(state: dict) -> None:
                 rec["results"][name] = round(change, 1)
 
 
+def find_pool(addr: str):
+    """أعلى زوج سيولة للعملة (للسجلات القديمة التي لم تحفظ الزوج)."""
+    try:
+        r = SESSION.get(f"https://api.dexscreener.com/tokens/v1/solana/{addr}", timeout=15)
+        r.raise_for_status()
+        pairs = [p for p in r.json() if (p.get("baseToken") or {}).get("address") == addr]
+        best = max(pairs, key=lambda p: to_float((p.get("liquidity") or {}).get("usd")))
+        return best.get("pairAddress")
+    except Exception as e:
+        print("Pool error:", type(e).__name__)
+        return None
+
+
+def fetch_candles(pool: str, mint: str, start: int):
+    """شموع 5 دقائق خلال 24 ساعة بعد التنبيه، من الأقدم إلى الأحدث. None عند الفشل."""
+    end = start + 86400
+    try:
+        r = SESSION.get(
+            f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/ohlcv/minute",
+            params={"aggregate": 5, "limit": 300, "before_timestamp": end,
+                    "currency": "usd", "token": mint},
+            timeout=20,
+        )
+        r.raise_for_status()
+        rows = r.json()["data"]["attributes"]["ohlcv_list"]
+    except Exception as e:
+        print("Candles error:", type(e).__name__)
+        return None
+    # نتجاهل الشمعة التي بدأت قبل التنبيه
+    return sorted(c for c in rows if start <= c[0] < end)
+
+
+def simulate(candles: list, entry: float, start: int) -> dict:
+    out = {
+        "max_pct": round((max(c[2] for c in candles) / entry - 1) * 100, 1),
+        "min_pct": round((min(c[3] for c in candles) / entry - 1) * 100, 1),
+    }
+    peak = max(candles, key=lambda c: c[2])
+    out["peak_min"] = int((peak[0] - start) / 60)
+    for key, _, target, stop, hours in STRATEGIES:
+        window = [c for c in candles if c[0] < start + hours * 3600]
+        if not window:
+            continue
+        result = None
+        for _, o, high, low, _close, _v in window:
+            # إذا لمست الشمعة الوقف والهدف معاً نفترض الأسوأ (الوقف أولاً)
+            if stop is not None and low <= entry * (1 - stop / 100):
+                # إذا فتحت الشمعة تحت الوقف فالبيع بسعر الفتح
+                result = min(-stop, (o / entry - 1) * 100)
+                break
+            if target is not None and high >= entry * (1 + target / 100):
+                result = target
+                break
+        if result is None:
+            result = (window[-1][4] / entry - 1) * 100
+        out[key] = round(result - COST_PCT, 1)
+    return out
+
+
+def run_simulations(state: dict) -> None:
+    now = time.time()
+    done = 0
+    for addr, rec in state.items():
+        if done >= MAX_SIMS_PER_RUN:
+            break
+        if addr == "_meta" or "sim" in rec or rec.get("sim_tries", 0) >= MAX_SIM_TRIES:
+            continue
+        entry = to_float(rec.get("price"))
+        if entry <= 0 or now - rec["time"] < 86400 + 600:
+            continue
+        done += 1
+        pool = rec.get("pool") or find_pool(addr)
+        candles = fetch_candles(pool, addr, rec["time"]) if pool else None
+        if candles:
+            rec["pool"] = pool
+            rec["sim"] = simulate(candles, entry, rec["time"])
+        else:
+            rec["sim_tries"] = rec.get("sim_tries", 0) + 1
+        time.sleep(2.5)
+
+
+def strategy_lines(records: list) -> list:
+    lines = []
+    for key, label, *_ in STRATEGIES:
+        values = sorted((r["sim"][key] for r in records if key in r.get("sim", {})), reverse=True)
+        if not values:
+            continue
+        n = len(values)
+        win = sum(1 for v in values if v > 0) * 100 / n
+        text = f"• {label}: {n} | رابحة {win:.0f}% | متوسط الصافي {sum(values) / n:+.1f}%"
+        if n > 5:
+            text += f" | بدون أفضل 2: {sum(values[2:]) / (n - 2):+.1f}%"
+        lines.append(text)
+    return lines
+
+
 def summarize(records: list, name: str) -> str:
     values = sorted(r["results"][name] for r in records if name in r["results"])
     if not values:
@@ -234,7 +342,7 @@ def daily_report(state: dict) -> None:
     today = time.strftime("%Y-%m-%d", time.gmtime())
     meta = state.get("_meta") or {}
     records = [v for k, v in state.items() if k != "_meta" and v.get("results")]
-    if meta.get("report") == today or not records:
+    if (meta.get("report") == today and not IS_MANUAL) or not records:
         return
     lines = [f"📊 <b>تقرير نتائج سولانا (آخر {KEEP_DAYS} يوم)</b>", ""]
     for name, _, _ in HORIZONS:
@@ -244,6 +352,11 @@ def daily_report(state: dict) -> None:
     for key, label in (("boost", "Boost مدفوع"), ("profile", "ملف تعريفي")):
         group = [r for r in records if r.get("source") == key]
         lines.append(f"• {label}: {summarize(group, '6h')}")
+    sim_lines = strategy_lines(records)
+    if sim_lines:
+        lines.append("")
+        lines.append(f"<b>محاكاة الخروج (بعد خصم {COST_PCT:.0f}% تكاليف):</b>")
+        lines.extend(sim_lines)
     lines.append("\n⚠️ <i>قبل 100 عملة تقريباً لا تعتمد على الأرقام.</i>")
     if send_telegram("\n".join(lines)):
         state["_meta"] = {"report": today}
@@ -252,6 +365,8 @@ def daily_report(state: dict) -> None:
 def main():
     state = load_state()
     track_results(state)
+    save_state(state)
+    run_simulations(state)
     save_state(state)
     addresses = set()
     boosted = set()
@@ -335,6 +450,7 @@ def main():
             "symbol": str(base.get("symbol") or "???"),
             "addr": addr,
             "dex": str(p.get("dexId") or "unknown"),
+            "pool": str(p.get("pairAddress") or ""),
             "price": str(p.get("priceUsd") or "0"),
             "liq": liq,
             "mc": mc,
@@ -400,6 +516,17 @@ def main():
                 "mc": round(info["mc"]),
                 "age_h": round(info["age_h"], 1),
                 "results": {},
+                # بيانات لحظة التنبيه، لمقارنة الرابحة بالخاسرة لاحقاً
+                "pool": info["pool"],
+                "dex": info["dex"],
+                "vol1": round(info["vol1"]),
+                "vol24": round(info["vol24"]),
+                "buys": info["buys"],
+                "sells": info["sells"],
+                "chg1": info["chg1"],
+                "chg24": info["chg24"],
+                "rug_score": rug["score"],
+                "lp_locked": round(rug["lp_locked"], 1),
             }
             save_state(state)
         time.sleep(1)
@@ -409,7 +536,7 @@ def main():
 
     if IS_MANUAL:
         send_telegram(
-            f"✅ <b>النسخة v3.2 تعمل بنجاح!</b>\n"
+            f"✅ <b>النسخة v3.3 تعمل بنجاح!</b>\n"
             f"• عملات Solana المفحوصة: <b>{len(addrs)}</b>\n"
             f"• اجتازت شروط DexScreener المبكرة: <b>{len(candidates)}</b>\n"
             f"• أُرسلت سابقاً وتم تجاوزها: <b>{len(candidates) - len(fresh)}</b>\n"
