@@ -163,6 +163,16 @@
    "1h": 17.6,
    "6h": 4.5,
    "24h": -6.9
+  },
+  "pool": "GFWECnVYVhPfZhF5yEvPDPJ18UzKdXxVUqhugBv3ig3D",
+  "sim": {
+   "max_pct": 90.5,
+   "min_pct": -18.0,
+   "peak_min": 100,
+   "t30_s20": 26.0,
+   "t50_s25": 46.0,
+   "t100_s30": -11.1,
+   "hold6h": 7.1
   }
  },
  "5cR3u3ax99cVMWmkRBGHByueAhPaLohU2La6qzuBpump": {
@@ -195,7 +205,9 @@
   "liq": 36392,
   "mc": 238338,
   "age_h": 4.1,
-  "results": {},
+  "results": {
+   "1h": 7.8
+  },
   "pool": "7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY",
   "dex": "pumpswap",
   "vol1": 11882,
