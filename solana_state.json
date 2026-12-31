@@ -122,8 +122,10 @@
   "mc": 144563,
   "age_h": 3.8,
   "results": {
-   "6h": 6.2
-  }
+   "6h": 6.2,
+   "24h": 38.9
+  },
+  "sim_tries": 1
  },
  "4DQuaTikwvKPQVm6rnsAz6WuccXS6tLgdhsyNguupump": {
   "symbol": "FIDEL",
