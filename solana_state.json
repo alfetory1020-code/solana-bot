@@ -172,7 +172,9 @@
   "liq": 27027,
   "mc": 89977,
   "age_h": 27.6,
-  "results": {},
+  "results": {
+   "1h": 2.1
+  },
   "pool": "5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu",
   "dex": "pumpswap",
   "vol1": 7762,
