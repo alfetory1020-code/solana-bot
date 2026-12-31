@@ -163,5 +163,25 @@
    "1h": 17.6,
    "6h": 4.5
   }
+ },
+ "5cR3u3ax99cVMWmkRBGHByueAhPaLohU2La6qzuBpump": {
+  "symbol": "ZMASK",
+  "price": "0.00009328",
+  "time": 1798740918,
+  "source": "boost",
+  "liq": 27027,
+  "mc": 89977,
+  "age_h": 27.6,
+  "results": {},
+  "pool": "5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu",
+  "dex": "pumpswap",
+  "vol1": 7762,
+  "vol24": 66997,
+  "buys": 41,
+  "sells": 38,
+  "chg1": 15.73,
+  "chg24": 95.71,
+  "rug_score": 1.0,
+  "lp_locked": 100.0
  }
 }
