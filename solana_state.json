@@ -185,5 +185,25 @@
   "chg24": 95.71,
   "rug_score": 1.0,
   "lp_locked": 100.0
+ },
+ "6EXswafTjeCoJ89Fcuu7Zhkq4NFuixWq2rmQibphpump": {
+  "symbol": "2027",
+  "price": "0.0002387",
+  "time": 1798747768,
+  "source": "profile",
+  "liq": 36392,
+  "mc": 238338,
+  "age_h": 4.1,
+  "results": {},
+  "pool": "7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY",
+  "dex": "pumpswap",
+  "vol1": 11882,
+  "vol24": 225688,
+  "buys": 155,
+  "sells": 118,
+  "chg1": 48.72,
+  "chg24": 822.0,
+  "rug_score": 1.0,
+  "lp_locked": 95.8
  }
 }
