@@ -137,7 +137,18 @@
   "age_h": 31.4,
   "results": {
    "1h": -3.7,
-   "6h": -37.1
+   "6h": -37.1,
+   "24h": -50.4
+  },
+  "pool": "Yrbx4c9HthD3BaLkdLwoFu8UdG12jjKgQX79E5FkP79",
+  "sim": {
+   "max_pct": -2.1,
+   "min_pct": -67.8,
+   "peak_min": 52,
+   "t30_s20": -24.0,
+   "t50_s25": -29.0,
+   "t100_s30": -34.0,
+   "hold6h": -31.4
   }
  },
  "4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump": {
