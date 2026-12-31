@@ -24,7 +24,7 @@
   }
  },
  "_meta": {
-  "report": "2026-12-30"
+  "report": "2026-12-31"
  },
  "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
   "symbol": "BABYZOGE",
@@ -39,7 +39,7 @@
    "6h": 13.3,
    "24h": -17.6
   },
-  "sim_tries": 4
+  "sim_tries": 5
  },
  "CzjTDATmZD6Q4iueD4s9FxrShfGMEr2nyj3n12waK3Z4": {
   "symbol": "minecat",
