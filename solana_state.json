@@ -199,6 +199,12 @@
    "max_pct": 90.5,
    "min_pct": -18.0,
    "peak_min": 100,
+   "15m": -7.6,
+   "30m": -10.1,
+   "2h": 69.6,
+   "max6": 90.5,
+   "min6": -14.7,
+   "v": 2,
    "t30_s20": 26.0,
    "t50_s25": 46.0,
    "t100_s30": -11.1,
@@ -272,5 +278,19 @@
   "chg24": 88.08,
   "rug_score": 1.0,
   "lp_locked": 100.0
+ },
+ "_shadow": {
+  "6tydp7SbMdCXC2WbBHHBwhoP4x76YdwBwu4PypVdpump": {
+   "group": "market",
+   "price": "0.0001893",
+   "time": 1798821140,
+   "results": {}
+  },
+  "9PYSXuv2ovZLRA3KWxBtHGNCThsBEYgkiEbVJXpApump": {
+   "group": "market",
+   "price": "0.00005488",
+   "time": 1798821140,
+   "results": {}
+  }
  }
 }
