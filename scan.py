@@ -21,6 +21,8 @@ MAX_ALERTS_PER_RUN = 10
 COST_PCT = 4.0             # تقدير الرسوم + الانزلاق للشراء والبيع معاً
 MAX_SIMS_PER_RUN = 5       # حتى لا نتجاوز حد الطلبات المجاني
 MAX_SIM_TRIES = 5
+SIM_VERSION = 2            # رفعه يعيد حساب المحاكاة للسجلات القديمة
+CHECKPOINTS = (("15m", 15), ("30m", 30), ("2h", 120))
 # (المفتاح، الاسم، هدف الربح %، وقف الخسارة %، أقصى مدة بالساعات)
 STRATEGIES = (
     ("t30_s20", "هدف +30 / وقف -20", 30, 20, 24),
@@ -67,7 +69,7 @@ SOURCES = [
 ]
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "SolanaScanner/3.3"})
+SESSION.headers.update({"User-Agent": "SolanaScanner/3.4"})
 
 
 def send_telegram(text: str) -> bool:
@@ -271,6 +273,17 @@ def simulate(candles: list, entry: float, start: int) -> dict:
     }
     peak = max(candles, key=lambda c: c[2])
     out["peak_min"] = int((peak[0] - start) / 60)
+    # السعر بعد 15 و30 دقيقة وساعتين (إغلاق آخر شمعة انتهت قبل الوقت المطلوب)
+    for name, mins in CHECKPOINTS:
+        closed = [c for c in candles if c[0] + 300 <= start + mins * 60]
+        if closed:
+            out[name] = round((closed[-1][4] / entry - 1) * 100, 1)
+    # أقصى صعود وهبوط خلال أول 6 ساعات
+    first6 = [c for c in candles if c[0] < start + 6 * 3600]
+    if first6:
+        out["max6"] = round((max(c[2] for c in first6) / entry - 1) * 100, 1)
+        out["min6"] = round((min(c[3] for c in first6) / entry - 1) * 100, 1)
+    out["v"] = SIM_VERSION
     for key, _, target, stop, hours in STRATEGIES:
         window = [c for c in candles if c[0] < start + hours * 3600]
         if not window:
@@ -297,7 +310,8 @@ def run_simulations(state: dict) -> None:
     for addr, rec in state.items():
         if done >= MAX_SIMS_PER_RUN:
             break
-        if addr == "_meta" or "sim" in rec or rec.get("sim_tries", 0) >= MAX_SIM_TRIES:
+        if (addr == "_meta" or rec.get("sim", {}).get("v") == SIM_VERSION
+                or rec.get("sim_tries", 0) >= MAX_SIM_TRIES):
             continue
         entry = to_float(rec.get("price"))
         if entry <= 0 or now - rec["time"] < 86400 + 600:
@@ -325,6 +339,42 @@ def strategy_lines(records: list) -> list:
         if n > 5:
             text += f" | بدون أفضل 2: {sum(values[2:]) / (n - 2):+.1f}%"
         lines.append(text)
+    return lines
+
+
+def median_of(values: list) -> float:
+    values = sorted(values)
+    n = len(values)
+    return (values[(n - 1) // 2] + values[n // 2]) / 2
+
+
+def detail_lines(records: list) -> list:
+    """متى تكون القمة، وبماذا تختلف العملات الرابحة عن الخاسرة."""
+    done = [r for r in records if r.get("sim", {}).get("v") == SIM_VERSION]
+    if not done:
+        return []
+    sims = [r["sim"] for r in done]
+    lines = ["<b>حركة السعر بعد التنبيه (الوسيط):</b>"]
+    for key, label in (("15m", "بعد 15 دقيقة"), ("30m", "بعد 30 دقيقة"), ("2h", "بعد ساعتين"),
+                       ("max6", "أقصى صعود خلال 6 ساعات"), ("min6", "أقصى هبوط خلال 6 ساعات")):
+        values = [x[key] for x in sims if key in x]
+        if values:
+            lines.append(f"• {label}: {median_of(values):+.1f}% ({len(values)} عملة)")
+    lines.append(f"• وقت القمة خلال 24 ساعة: {median_of([x['peak_min'] for x in sims]):.0f} دقيقة")
+
+    lines.append("")
+    lines.append("<b>رابحة مقابل خاسرة (بيع بعد 6 ساعات):</b>")
+    held = [r for r in done if "hold6h" in r["sim"]]
+    for label, group in (("رابحة", [r for r in held if r["sim"]["hold6h"] > 0]),
+                         ("خاسرة", [r for r in held if r["sim"]["hold6h"] <= 0])):
+        parts = []
+        for key, name, fmt in (("liq", "السيولة $", ",.0f"), ("age_h", "العمر (ساعة) ", ".1f"),
+                               ("vol1", "حجم الساعة $", ",.0f")):
+            values = [r[key] for r in group if key in r]
+            if values:
+                parts.append(f"{name}{median_of(values):{fmt}}")
+        if parts:
+            lines.append(f"• {label} ({len(group)}): " + " | ".join(parts))
     return lines
 
 
@@ -357,6 +407,10 @@ def daily_report(state: dict) -> None:
         lines.append("")
         lines.append(f"<b>محاكاة الخروج (بعد خصم {COST_PCT:.0f}% تكاليف):</b>")
         lines.extend(sim_lines)
+    details = detail_lines(records)
+    if details:
+        lines.append("")
+        lines.extend(details)
     lines.append("\n⚠️ <i>قبل 100 عملة تقريباً لا تعتمد على الأرقام.</i>")
     if send_telegram("\n".join(lines)):
         state["_meta"] = {"report": today}
@@ -536,7 +590,7 @@ def main():
 
     if IS_MANUAL:
         send_telegram(
-            f"✅ <b>النسخة v3.3 تعمل بنجاح!</b>\n"
+            f"✅ <b>النسخة v3.4 تعمل بنجاح!</b>\n"
             f"• عملات Solana المفحوصة: <b>{len(addrs)}</b>\n"
             f"• اجتازت شروط DexScreener المبكرة: <b>{len(candidates)}</b>\n"
             f"• أُرسلت سابقاً وتم تجاوزها: <b>{len(candidates) - len(fresh)}</b>\n"
