@@ -234,7 +234,7 @@
   "chg24": 95.71,
   "rug_score": 1.0,
   "lp_locked": 100.0,
-  "sim_tries": 3
+  "sim_tries": 4
  },
  "6EXswafTjeCoJ89Fcuu7Zhkq4NFuixWq2rmQibphpump": {
   "symbol": "2027",
@@ -284,7 +284,8 @@
   "mc": 89505,
   "age_h": 10.2,
   "results": {
-   "1h": 129.9
+   "1h": 129.9,
+   "6h": 138.4
   },
   "pool": "2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q",
   "dex": "pumpswap",
