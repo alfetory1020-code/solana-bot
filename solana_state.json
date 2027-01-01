@@ -234,7 +234,7 @@
   "chg24": 95.71,
   "rug_score": 1.0,
   "lp_locked": 100.0,
-  "sim_tries": 1
+  "sim_tries": 2
  },
  "6EXswafTjeCoJ89Fcuu7Zhkq4NFuixWq2rmQibphpump": {
   "symbol": "2027",
@@ -334,13 +334,17 @@
    "group": "market",
    "price": "0.00005493",
    "time": 1798826739,
-   "results": {}
+   "results": {
+    "1h": -20.6
+   }
   },
   "F7zuCoxhVNgKNfD1FJPmnDSKRXqvnkGFE7r72m7kR9SW": {
    "group": "market",
    "price": "0.00005412",
    "time": 1798826739,
-   "results": {}
+   "results": {
+    "1h": -60.2
+   }
   },
   "GJK5PQrm8N2nuLJgQTS9ovezKvd2YNRLZKEvD974pump": {
    "group": "market",
