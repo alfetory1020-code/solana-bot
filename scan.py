@@ -1,6 +1,7 @@
 import html
 import json
 import os
+import random
 import time
 from pathlib import Path
 
@@ -23,6 +24,13 @@ MAX_SIMS_PER_RUN = 5       # حتى لا نتجاوز حد الطلبات الم
 MAX_SIM_TRIES = 5
 SIM_VERSION = 2            # رفعه يعيد حساب المحاكاة للسجلات القديمة
 CHECKPOINTS = (("15m", 15), ("30m", 30), ("2h", 120))
+
+# تتبع صامت للعملات المرفوضة (بلا تنبيهات) لمعرفة هل الفلاتر مفيدة
+SHADOW_KEEP_DAYS = 45
+SHADOW_PER_RUN = 2            # لكل مجموعة في كل تشغيل
+SHADOW_PER_DAY = 10           # لكل مجموعة خلال 24 ساعة
+SHADOW_MIN_LIQUIDITY = 10_000 # نتجاهل العملات التي لا يمكن تداولها أصلاً
+SHADOW_GROUPS = (("market", "رفضتها فلاتر السوق"), ("rug", "رفضها فحص الأمان"))
 # (المفتاح، الاسم، هدف الربح %، وقف الخسارة %، أقصى مدة بالساعات)
 STRATEGIES = (
     ("t30_s20", "هدف +30 / وقف -20", 30, 20, 24),
@@ -69,7 +77,7 @@ SOURCES = [
 ]
 
 SESSION = requests.Session()
-SESSION.headers.update({"User-Agent": "SolanaScanner/3.4"})
+SESSION.headers.update({"User-Agent": "SolanaScanner/3.5"})
 
 
 def send_telegram(text: str) -> bool:
@@ -111,7 +119,10 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     limit = time.time() - KEEP_DAYS * 86400
+    shadow_limit = time.time() - SHADOW_KEEP_DAYS * 86400
+    shadow = {k: v for k, v in state.get("_shadow", {}).items() if v["time"] >= shadow_limit}
     state = {k: v for k, v in state.items() if k == "_meta" or v.get("time", 0) >= limit}
+    state["_shadow"] = shadow
     STATE_PATH.write_text(json.dumps(state, indent=1), encoding="utf-8")
 
 
@@ -232,6 +243,36 @@ def track_results(state: dict) -> None:
                 # اختفاء الزوج يُحسب خسارة كاملة
                 change = -100.0 if price is None else (price / entry - 1) * 100
                 rec["results"][name] = round(change, 1)
+
+
+def add_shadow(state: dict, group: str, items: list) -> int:
+    """يسجل عينة عشوائية من العملات المرفوضة بسعرها الحالي."""
+    now = time.time()
+    shadow = state.setdefault("_shadow", {})
+    today = sum(1 for v in shadow.values() if v["group"] == group and now - v["time"] < 86400)
+    items = [i for i in items if i["addr"] not in shadow and i["addr"] not in state
+             and to_float(i["price"]) > 0 and i["liq"] >= SHADOW_MIN_LIQUIDITY]
+    count = max(0, min(SHADOW_PER_RUN, SHADOW_PER_DAY - today, len(items)))
+    for i in random.sample(items, count):
+        shadow[i["addr"]] = {"group": group, "price": i["price"], "time": int(now), "results": {}}
+    return count
+
+
+def shadow_lines(state: dict) -> list:
+    """مقارنة المرسلة بالمرفوضة خلال نفس الفترة."""
+    shadow = list(state.get("_shadow", {}).values())
+    if not shadow:
+        return []
+    since = min(r["time"] for r in shadow)
+    sent = [v for k, v in state.items()
+            if not k.startswith("_") and v.get("time", 0) >= since]
+    groups = [("المرسلة لك", sent)]
+    groups += [(label, [r for r in shadow if r["group"] == key]) for key, label in SHADOW_GROUPS]
+    lines = ["<b>اختبار الفلاتر (نفس الفترة):</b>"]
+    for name, _, _ in HORIZONS:
+        lines.append(f"<b>بعد {name}:</b>")
+        lines.extend(f"• {label}: {summarize(group, name)}" for label, group in groups)
+    return lines
 
 
 def find_pool(addr: str):
@@ -391,7 +432,7 @@ def summarize(records: list, name: str) -> str:
 def daily_report(state: dict) -> None:
     today = time.strftime("%Y-%m-%d", time.gmtime())
     meta = state.get("_meta") or {}
-    records = [v for k, v in state.items() if k != "_meta" and v.get("results")]
+    records = [v for k, v in state.items() if not k.startswith("_") and v.get("results")]
     if (meta.get("report") == today and not IS_MANUAL) or not records:
         return
     lines = [f"📊 <b>تقرير نتائج سولانا (آخر {KEEP_DAYS} يوم)</b>", ""]
@@ -411,6 +452,10 @@ def daily_report(state: dict) -> None:
     if details:
         lines.append("")
         lines.extend(details)
+    filters = shadow_lines(state)
+    if filters:
+        lines.append("")
+        lines.extend(filters)
     lines.append("\n⚠️ <i>قبل 100 عملة تقريباً لا تعتمد على الأرقام.</i>")
     if send_telegram("\n".join(lines)):
         state["_meta"] = {"report": today}
@@ -419,6 +464,7 @@ def daily_report(state: dict) -> None:
 def main():
     state = load_state()
     track_results(state)
+    track_results(state.get("_shadow", {}))
     save_state(state)
     run_simulations(state)
     save_state(state)
@@ -522,16 +568,34 @@ def main():
     # نتجاوز ما أُرسل سابقاً قبل فحص RugCheck
     fresh = [c for c in candidates if c["addr"] not in state]
 
+    # العملات التي لم تجتز فلاتر السوق (أعلى زوج سيولة لكل عملة)
+    rejected = {}
+    for p in pairs:
+        addr = str((p.get("baseToken") or {}).get("address") or "").strip()
+        if p.get("chainId") != "solana" or addr not in addresses or addr in seen:
+            continue
+        liq = to_float((p.get("liquidity") or {}).get("usd"))
+        if liq >= rejected.get(addr, {}).get("liq", 0):
+            rejected[addr] = {"addr": addr, "liq": liq, "price": str(p.get("priceUsd") or "0")}
+    shadowed = add_shadow(state, "market", list(rejected.values()))
+
     passed = []
+    rug_failed = []
     rejected_rug = 0
     for info in fresh:
         ok, res = check_rugcheck_strict(info["addr"])
         time.sleep(0.5)
         if not ok:
             rejected_rug += 1
+            # خطأ الاتصال ليس رفضاً حقيقياً
+            if res not in ("api_error", "no_data"):
+                rug_failed.append(info)
             continue
         info["rug"] = res
         passed.append(info)
+
+    shadowed += add_shadow(state, "rug", rug_failed)
+    save_state(state)
 
     sent = 0
     for info in passed[:MAX_ALERTS_PER_RUN]:
@@ -590,12 +654,13 @@ def main():
 
     if IS_MANUAL:
         send_telegram(
-            f"✅ <b>النسخة v3.4 تعمل بنجاح!</b>\n"
+            f"✅ <b>النسخة v3.5 تعمل بنجاح!</b>\n"
             f"• عملات Solana المفحوصة: <b>{len(addrs)}</b>\n"
             f"• اجتازت شروط DexScreener المبكرة: <b>{len(candidates)}</b>\n"
             f"• أُرسلت سابقاً وتم تجاوزها: <b>{len(candidates) - len(fresh)}</b>\n"
             f"• رُفضت بصرامة (عقد/قفل سيولة/مخاطرة): <b>{rejected_rug}</b>\n"
-            f"• تنبيهات أُرسلت: <b>{sent}</b>"
+            f"• تنبيهات أُرسلت: <b>{sent}</b>\n"
+            f"• أضيفت للتتبع الصامت: <b>{shadowed}</b>"
         )
 
 
