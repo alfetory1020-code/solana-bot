@@ -304,7 +304,8 @@
    "price": "0.0001893",
    "time": 1798821140,
    "results": {
-    "1h": -1.5
+    "1h": -1.5,
+    "6h": -8.6
    }
   },
   "9PYSXuv2ovZLRA3KWxBtHGNCThsBEYgkiEbVJXpApump": {
@@ -312,7 +313,8 @@
    "price": "0.00005488",
    "time": 1798821140,
    "results": {
-    "1h": 2.1
+    "1h": 2.1,
+    "6h": -0.5
    }
   },
   "2pSytQbuUfrsfYMYrEUsw7snFiVVjydMkB6VnBxEpump": {
@@ -320,7 +322,8 @@
    "price": "0.00009484",
    "time": 1798821736,
    "results": {
-    "1h": -23.3
+    "1h": -23.3,
+    "6h": -64.5
    }
   },
   "61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4": {
@@ -328,7 +331,8 @@
    "price": "0.001983",
    "time": 1798821736,
    "results": {
-    "1h": -7.3
+    "1h": -7.3,
+    "6h": -11.1
    }
   },
   "Hd8tEA6exR8qDbVqvKWELvNTr15pUMVBpXQHoe3ypump": {
