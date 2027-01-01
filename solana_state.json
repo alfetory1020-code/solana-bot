@@ -24,7 +24,7 @@
   }
  },
  "_meta": {
-  "report": "2026-12-31"
+  "report": "2027-01-01"
  },
  "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
   "symbol": "BABYZOGE",
@@ -184,7 +184,8 @@
   "mc": 89977,
   "age_h": 27.6,
   "results": {
-   "1h": 2.1
+   "1h": 2.1,
+   "6h": -28.1
   },
   "pool": "5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu",
   "dex": "pumpswap",
