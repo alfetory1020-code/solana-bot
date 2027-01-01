@@ -221,7 +221,8 @@
   "age_h": 27.6,
   "results": {
    "1h": 2.1,
-   "6h": -28.1
+   "6h": -28.1,
+   "24h": -31.3
   },
   "pool": "5FLPhfFhbntbwgzbhBfz2DbiWXvZtatxNRsAmHVCGKsu",
   "dex": "pumpswap",
@@ -232,7 +233,8 @@
   "chg1": 15.73,
   "chg24": 95.71,
   "rug_score": 1.0,
-  "lp_locked": 100.0
+  "lp_locked": 100.0,
+  "sim_tries": 1
  },
  "6EXswafTjeCoJ89Fcuu7Zhkq4NFuixWq2rmQibphpump": {
   "symbol": "2027",
@@ -316,13 +318,17 @@
    "group": "market",
    "price": "0.00005005",
    "time": 1798824394,
-   "results": {}
+   "results": {
+    "1h": -14.2
+   }
   },
   "57MQ1E3GQNiLVkCxbws6ziQESrnhozpCf7JzpPBHpump": {
    "group": "market",
    "price": "0.00008089",
    "time": 1798824394,
-   "results": {}
+   "results": {
+    "1h": -20.1
+   }
   },
   "DqX4jJvvEYX7VPaPsh5iUUyju8MAFB5fg2NUy5V2mfun": {
    "group": "market",
@@ -334,6 +340,18 @@
    "group": "market",
    "price": "0.00005412",
    "time": 1798826739,
+   "results": {}
+  },
+  "GJK5PQrm8N2nuLJgQTS9ovezKvd2YNRLZKEvD974pump": {
+   "group": "market",
+   "price": "0.0001467",
+   "time": 1798830092,
+   "results": {}
+  },
+  "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": {
+   "group": "market",
+   "price": "0.003353",
+   "time": 1798830092,
    "results": {}
   }
  }
