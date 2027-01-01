@@ -220,5 +220,25 @@
   "chg24": 822.0,
   "rug_score": 1.0,
   "lp_locked": 95.8
+ },
+ "FBZSpc9wtRWS1G9AuKGqXnQYUTwb61n78gBKchHRpump": {
+  "symbol": "GG",
+  "price": "0.00008950",
+  "time": 1798815602,
+  "source": "profile",
+  "liq": 25484,
+  "mc": 89505,
+  "age_h": 10.2,
+  "results": {},
+  "pool": "2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q",
+  "dex": "pumpswap",
+  "vol1": 10675,
+  "vol24": 346820,
+  "buys": 126,
+  "sells": 73,
+  "chg1": 38.29,
+  "chg24": 88.08,
+  "rug_score": 1.0,
+  "lp_locked": 100.0
  }
 }
