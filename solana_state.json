@@ -340,7 +340,8 @@
    "price": "0.00005005",
    "time": 1798824394,
    "results": {
-    "1h": -14.2
+    "1h": -14.2,
+    "6h": -42.1
    }
   },
   "57MQ1E3GQNiLVkCxbws6ziQESrnhozpCf7JzpPBHpump": {
@@ -348,7 +349,8 @@
    "price": "0.00008089",
    "time": 1798824394,
    "results": {
-    "1h": -20.1
+    "1h": -20.1,
+    "6h": -14.5
    }
   },
   "DqX4jJvvEYX7VPaPsh5iUUyju8MAFB5fg2NUy5V2mfun": {
@@ -387,7 +389,9 @@
    "group": "rug",
    "price": "0.0002095",
    "time": 1798841097,
-   "results": {}
+   "results": {
+    "1h": -10.6
+   }
   }
  }
 }
