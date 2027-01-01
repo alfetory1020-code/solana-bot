@@ -207,7 +207,8 @@
   "mc": 238338,
   "age_h": 4.1,
   "results": {
-   "1h": 7.8
+   "1h": 7.8,
+   "6h": -64.5
   },
   "pool": "7nRGxkNQCGdyptuKE1KspsF1jx8rZ61y9vjXNgFaoQtY",
   "dex": "pumpswap",
