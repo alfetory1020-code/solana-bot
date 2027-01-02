@@ -376,7 +376,8 @@
    "price": "0.0001467",
    "time": 1798830092,
    "results": {
-    "1h": -99.1
+    "1h": -99.1,
+    "6h": -99.1
    }
   },
   "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": {
@@ -384,7 +385,8 @@
    "price": "0.003353",
    "time": 1798830092,
    "results": {
-    "1h": 2.6
+    "1h": 2.6,
+    "6h": 2.6
    }
   },
   "E4LGPw8ARkeBbcbtT4u25JjGtsWsn1BWcMbMkHFJpump": {
