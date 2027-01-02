@@ -30,7 +30,7 @@
   }
  },
  "_meta": {
-  "report": "2027-01-01"
+  "report": "2027-01-02"
  },
  "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
   "symbol": "BABYZOGE",
@@ -358,7 +358,8 @@
    "price": "0.00005493",
    "time": 1798826739,
    "results": {
-    "1h": -20.6
+    "1h": -20.6,
+    "6h": 11.2
    }
   },
   "F7zuCoxhVNgKNfD1FJPmnDSKRXqvnkGFE7r72m7kR9SW": {
@@ -366,7 +367,8 @@
    "price": "0.00005412",
    "time": 1798826739,
    "results": {
-    "1h": -60.2
+    "1h": -60.2,
+    "6h": -51.2
    }
   },
   "GJK5PQrm8N2nuLJgQTS9ovezKvd2YNRLZKEvD974pump": {
