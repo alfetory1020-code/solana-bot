@@ -285,7 +285,8 @@
   "age_h": 10.2,
   "results": {
    "1h": 129.9,
-   "6h": 138.4
+   "6h": 138.4,
+   "24h": 51.7
   },
   "pool": "2LP6Gh2gL4Ez1Minkr3P9arypMXJLq9pWW96ttoy498q",
   "dex": "pumpswap",
