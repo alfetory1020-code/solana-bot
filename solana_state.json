@@ -399,7 +399,8 @@
    "time": 1798830092,
    "results": {
     "1h": -99.1,
-    "6h": -99.1
+    "6h": -99.1,
+    "24h": -99.2
    }
   },
   "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": {
@@ -408,7 +409,8 @@
    "time": 1798830092,
    "results": {
     "1h": 2.6,
-    "6h": 2.6
+    "6h": 2.6,
+    "24h": 12.6
    }
   },
   "E4LGPw8ARkeBbcbtT4u25JjGtsWsn1BWcMbMkHFJpump": {
@@ -440,13 +442,17 @@
    "group": "market",
    "price": "0.00005300",
    "time": 1798912705,
-   "results": {}
+   "results": {
+    "1h": -41.0
+   }
   },
   "A1ho3aGj9xn8EJiMxzmAWfsE54dU27jVndjHNcQqpump": {
    "group": "market",
    "price": "0.00008888",
    "time": 1798912705,
-   "results": {}
+   "results": {
+    "1h": -86.6
+   }
   },
   "29n419Snr2pFg9s8wUqb9xAL4tnwF5Axr6qjjWLBpump": {
    "group": "market",
@@ -458,6 +464,18 @@
    "group": "market",
    "price": "0.0001265",
    "time": 1798915334,
+   "results": {}
+  },
+  "aqQRs3UJmHs7ktoLo46HZAzvG9P3oCoZ41nENqFbory": {
+   "group": "market",
+   "price": "1.44",
+   "time": 1798917887,
+   "results": {}
+  },
+  "HMCrjkBPLK1u3iJC9LAbXcum6HC6zEAQM3CodU8Hpump": {
+   "group": "market",
+   "price": "0.00003126",
+   "time": 1798917887,
    "results": {}
   }
  }
