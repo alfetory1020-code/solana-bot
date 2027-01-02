@@ -474,13 +474,17 @@
    "group": "market",
    "price": "1.44",
    "time": 1798917887,
-   "results": {}
+   "results": {
+    "1h": 4.2
+   }
   },
   "HMCrjkBPLK1u3iJC9LAbXcum6HC6zEAQM3CodU8Hpump": {
    "group": "market",
    "price": "0.00003126",
    "time": 1798917887,
-   "results": {}
+   "results": {
+    "1h": 4.5
+   }
   },
   "2vANN8uSXSbrBo47qeSvLMPDAuWAt9hBMnesXopGpump": {
    "group": "market",
