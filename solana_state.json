@@ -490,13 +490,17 @@
    "group": "market",
    "price": "0.00005745",
    "time": 1798920030,
-   "results": {}
+   "results": {
+    "1h": -41.5
+   }
   },
   "EDYsLwM2NWx2jHujWLLsdykgA3wqXtSC6rnoWyMjpump": {
    "group": "market",
    "price": "0.0001312",
    "time": 1798920030,
-   "results": {}
+   "results": {
+    "1h": -32.9
+   }
   }
  }
 }
