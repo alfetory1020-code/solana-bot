@@ -297,7 +297,20 @@
   "chg1": 38.29,
   "chg24": 88.08,
   "rug_score": 1.0,
-  "lp_locked": 100.0
+  "lp_locked": 100.0,
+  "sim": {
+   "max_pct": 457.8,
+   "min_pct": -28.2,
+   "peak_min": 214,
+   "2h": 203.0,
+   "max6": 457.8,
+   "min6": 78.7,
+   "v": 2,
+   "t30_s20": 26.0,
+   "t50_s25": 46.0,
+   "t100_s30": 96.0,
+   "hold6h": 125.5
+  }
  },
  "_shadow": {
   "6tydp7SbMdCXC2WbBHHBwhoP4x76YdwBwu4PypVdpump": {
